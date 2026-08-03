@@ -1,0 +1,83 @@
+---
+import '../styles/global.css';
+import MazeBackground from '../components/MazeBackground.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Lab Animals' } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const navLinks = [
+  { href: `${base}`, label: 'Home' },
+  { href: `${base}gallery/`, label: 'Gallery' },
+  { href: `${base}press/`, label: 'Press Kit' },
+  { href: `${base}contact/`, label: 'Contact' },
+];
+---
+
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title} — Lab Animals</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Kanit:wght@200;400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen text-base-content flex flex-col">
+    <MazeBackground />
+
+    <nav class="navbar h-16 bg-[#fcba03] px-4 sm:px-8">
+      <div class="flex-1">
+        <a href={base} class="text-lg lg:text-4xl leading-none tracking-[0.3em] uppercase font-header">Lab Animals</a>
+      </div>
+      <div class="flex-none gap-4 hidden sm:flex">
+        {navLinks.map((link) => (
+          <a href={link.href} class="text-sm tracking-[0.15em] uppercase link link-hover">
+            {link.label}
+          </a>
+        ))}
+      </div>
+
+      <div class="dropdown dropdown-end sm:hidden">
+        <div tabindex="0" role="button" class="btn btn-ghost btn-square" aria-label="Open menu">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </div>
+        <ul tabindex="0" class="menu dropdown-content bg-base-100 border border-[#666666] rounded-[16px] z-30 mt-3 w-52 p-2 shadow">
+          {navLinks.map((link) => (
+            <li><a href={link.href} class="text-sm tracking-[0.15em] uppercase">{link.label}</a></li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+
+    <main class="main-panel relative flex-1 px-8 sm:px-20 py-24 max-w-4xl mx-auto w-full">
+      <slot />
+    </main>
+
+    <footer class="border-t border-base-300 px-4 sm:px-8 py-6 text-xs tracking-widest uppercase text-center opacity-50">
+      <p>&copy; {new Date().getFullYear()} Lab Animals</p>
+    </footer>
+  </body>
+</html>
+
+<style>
+  .main-panel::before {
+    content: '';
+    position: absolute;
+    inset: -28px;
+    background: #fefefe;
+    filter: blur(22px);
+    z-index: -1;
+  }
+</style>

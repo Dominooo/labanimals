@@ -1,0 +1,153 @@
+---
+---
+
+<canvas id="maze-canvas"></canvas>
+
+<style>
+  #maze-canvas {
+    display: block;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+  }
+</style>
+
+<script>
+const canvas = document.getElementById('maze-canvas') as HTMLCanvasElement;
+const ctx    = canvas.getContext('2d')!;
+
+const CELL   = 28;      // px per cell
+const SPEED  = 6;       // segments drawn per frame
+const LINE_W = 1.5;
+const GLOW_BLUR = 7;
+
+type Segment = { x1: number; y1: number; x2: number; y2: number };
+
+let W: number, H: number, cols: number, rows: number;
+let segments: Segment[] = [];
+let animIdx  = 0;
+let animId: number | null = null;
+
+function generateMaze(cols: number, rows: number): Segment[] {
+  const visited = new Uint8Array(cols * rows);
+  const idx = (c: number, r: number) => r * cols + c;
+
+  const segs: Segment[] = [];
+
+  const DIRS = [
+    [0, -1], // N
+    [1,  0], // E
+    [0,  1], // S
+    [-1, 0], // W
+  ];
+
+  const cx = (c: number) => c * CELL + CELL / 2;
+  const cy = (r: number) => r * CELL + CELL / 2;
+
+  function passageSegment(c1: number, r1: number, c2: number, r2: number): Segment {
+    return { x1: cx(c1), y1: cy(r1), x2: cx(c2), y2: cy(r2) };
+  }
+
+  const stack: [number, number][] = [];
+  const sc = Math.floor(cols / 2), sr = Math.floor(rows / 2);
+  visited[idx(sc, sr)] = 1;
+  stack.push([sc, sr]);
+
+  while (stack.length) {
+    const [c, r] = stack[stack.length - 1];
+
+    const neighbours = DIRS
+      .map(([dc, dr]) => [c + dc, r + dr] as [number, number])
+      .filter(([nc, nr]) =>
+        nc >= 0 && nc < cols && nr >= 0 && nr < rows && !visited[idx(nc, nr)]
+      );
+
+    if (neighbours.length === 0) {
+      stack.pop();
+    } else {
+      const pick = neighbours[Math.floor(Math.random() * neighbours.length)];
+      const [nc, nr] = pick;
+      visited[idx(nc, nr)] = 1;
+      segs.push(passageSegment(c, r, nc, nr));
+      stack.push([nc, nr]);
+    }
+  }
+
+  return segs;
+}
+
+function buildSegments(): Segment[] {
+  const passageSegs = generateMaze(cols, rows);
+
+  const pad = CELL / 2;
+  const bx1 = pad, by1 = pad;
+  const bx2 = W - pad, by2 = H - pad;
+
+  const border: Segment[] = [
+    { x1: bx1, y1: by1, x2: bx2, y2: by1 }, // top
+    { x1: bx2, y1: by1, x2: bx2, y2: by2 }, // right
+    { x1: bx2, y1: by2, x2: bx1, y2: by2 }, // bottom
+    { x1: bx1, y1: by2, x2: bx1, y2: by1 }, // left
+  ];
+
+  return [...border, ...passageSegs];
+}
+
+function drawSegment(seg: Segment) {
+  ctx.beginPath();
+  ctx.moveTo(seg.x1, seg.y1);
+  ctx.lineTo(seg.x2, seg.y2);
+  ctx.stroke();
+}
+
+function animate() {
+  const end = Math.min(animIdx + SPEED, segments.length);
+  for (let i = animIdx; i < end; i++) {
+    drawSegment(segments[i]);
+  }
+  animIdx = end;
+
+  if (animIdx < segments.length) {
+    animId = requestAnimationFrame(animate);
+  }
+}
+
+function resize() {
+  canvas.width  = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+
+function initMaze() {
+  if (animId) cancelAnimationFrame(animId);
+
+  resize();
+  W = canvas.width;
+  H = canvas.height;
+  cols = Math.max(1, Math.round((W - CELL) / CELL));
+  rows = Math.max(1, Math.round((H - CELL) / CELL));
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#fefefe';
+  ctx.fillRect(0, 0, W, H);
+
+  ctx.strokeStyle = '#666666';
+  ctx.lineWidth   = LINE_W;
+  ctx.lineCap     = 'round';
+  ctx.shadowBlur  = GLOW_BLUR;
+  ctx.shadowColor = '#ffffff';
+
+  segments = buildSegments();
+  animIdx  = 0;
+
+  animId = requestAnimationFrame(animate);
+}
+
+window.addEventListener('resize', () => {
+  if (animId) cancelAnimationFrame(animId);
+  initMaze();
+});
+
+initMaze();
+</script>

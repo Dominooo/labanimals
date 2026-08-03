@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@plugin "daisyui";
+@plugin "@tailwindcss/typography";
+
+body {
+  font-family: "Kanit", sans-serif;
+  font-weight: 400;
+}
+
+h1, h2, h3, .font-header {
+  font-family: "Major Mono Display", monospace;
+}

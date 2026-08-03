@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+
+const pressPhotos = [
+  { src: 'https://i.imgur.com/REPLACE_ME_1.jpg', label: 'Band photo — landscape' },
+  { src: 'https://i.imgur.com/REPLACE_ME_2.jpg', label: 'Band photo — portrait' },
+  { src: 'https://i.imgur.com/REPLACE_ME_3.jpg', label: 'Logo — transparent' },
+];
+---
+
+<Layout title="Press Kit">
+  <section class="mb-10">
+    <h2 class="text-sm uppercase tracking-widest opacity-50 mb-3">Bio</h2>
+    <p class="opacity-80 leading-relaxed max-w-2xl">
+      Replace this paragraph with your band bio — where you're from, what you sound like,
+      and anything a journalist or promoter would want in the first ten seconds.
+    </p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="text-sm uppercase tracking-widest opacity-50 mb-3">Photos</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+      {pressPhotos.map((photo) => (
+        <a href={photo.src} download target="_blank" rel="noopener noreferrer" class="block aspect-square overflow-hidden rounded-box bg-base-200 relative group">
+          <img src={photo.src} alt={photo.label} loading="lazy" class="w-full h-full object-cover" />
+          <span class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white text-xs uppercase tracking-widest">
+            Download
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section>
+    <h2 class="text-sm uppercase tracking-widest opacity-50 mb-3">Booking Contact</h2>
+    <a href="mailto:booking@example.com" class="text-lg hover:underline">booking@example.com</a>
+  </section>
+</Layout>
