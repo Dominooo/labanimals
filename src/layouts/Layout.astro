@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import MazeBackground from '../components/MazeBackground.astro';
+import Lightbox from '../components/Lightbox.astro';
 
 interface Props {
   title: string;
@@ -61,13 +62,15 @@ const navLinks = [
       </div>
     </nav>
 
-    <main class="main-panel relative flex-1 px-8 sm:px-20 py-24 max-w-4xl mx-auto w-full">
+    <main class="main-panel relative flex-1 px-8 sm:px-20 pt-8 pb-24 max-w-4xl mx-auto w-full">
       <slot />
     </main>
 
     <footer class="border-t border-base-300 px-4 sm:px-8 py-6 text-xs tracking-widest uppercase text-center opacity-50">
       <p>&copy; {new Date().getFullYear()} Lab Animals</p>
     </footer>
+
+    <Lightbox />
   </body>
 </html>
 
